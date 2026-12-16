@@ -54,7 +54,7 @@ const tabs = [
 
 const blankOrder = () => ({
   id: uid(),
-  customer: "",
+  customer: "Kalyan",
   phone: "",
   received_date: today(),
   hm_due: today(),
@@ -683,7 +683,7 @@ function App() {
             <p>
               {new Date().toLocaleDateString("en-IN", {
                 weekday: "long",
-                day: "numeric",
+                day: "2-digit",
                 month: "long",
                 year: "numeric",
               })}
@@ -732,9 +732,7 @@ function App() {
                 <div className="deadline-legend">
                   <span className="green">Before HM</span>
                   <span className="yellow">HM today</span>
-                  <span className="orange">
-                    HM passed / invoice today
-                  </span>
+                  <span className="orange">HM passed / invoice today</span>
                   <span className="red">Invoice overdue</span>
                 </div>
 
@@ -1428,7 +1426,9 @@ function Editor({
                       disabled={uploading}
                     />
                     {edit.order_photo_path && (
-                      <small>Picture attached to this order</small>
+                      <small style={{ color: "green" }}>
+                        Picture attached to this order
+                      </small>
                     )}
                   </label>
                 )}
@@ -1728,4 +1728,46 @@ function Auth() {
   );
 }
 
-export default App;
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("GMakers Manager error:", error, info);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 24 }}>
+          <h2>GMakers Manager encountered an error</h2>
+          <p>Please copy this error message:</p>
+          <pre
+            style={{
+              whiteSpace: "pre-wrap",
+              background: "#f5f5f5",
+              padding: 16,
+            }}
+          >
+            {String(this.state.error)}
+          </pre>
+          <button onClick={() => window.location.reload()}>Reload App</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function GMakersManager() {
+  return (
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
+  );
+}
