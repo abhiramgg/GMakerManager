@@ -1015,3 +1015,30 @@ main {
 .maker-due {
   color: #75550c !important;
 }
+
+/* Active order deadline colors */
+
+.orderrow.deadline-green {
+  background-color: #edf9ef !important;
+  border-left: 6px solid #2b9b52 !important;
+}
+
+.orderrow.deadline-yellow {
+  background-color: #fffbe2 !important;
+  border-left: 6px solid #dfb529 !important;
+}
+
+.orderrow.deadline-orange {
+  background-color: #fffedf !important;
+  border-left: 6px solid #e9892b !important;
+}
+
+.orderrow.deadline-red {
+  background-color: #ffebea !important;
+  border-left: 6px solid #d64747 !important;
+}
+
+.orderrow.deadline-none {
+  background-color: #ffffff !important;
+  border-left: none !important;
+}

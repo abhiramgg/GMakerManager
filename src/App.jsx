@@ -316,7 +316,19 @@ function App() {
         item.internal_due = item.outsourced
           ? addDays(item.hm_due, -item.buffer_days)
           : null;
-        item.maker_id = item.outsourced ? item.maker_id || null : null;
+        if (item.outsourced) {
+          const selectedMaker = data.makers.find(
+            (m) => String(m.id) === String(item.maker_id),
+          );
+
+          if (!selectedMaker) {
+            throw new Error("Please select a valid manufacturer.");
+          }
+
+          item.maker_id = selectedMaker.id;
+        } else {
+          item.maker_id = null;
+        }
         item.model_id = item.model_id || null;
       }
       if (cloud) {
@@ -1452,6 +1464,7 @@ function Editor({
                     <label>
                       Manufacturer
                       <select
+                        required
                         value={edit.maker_id || ""}
                         onChange={(e) => patch("maker_id", e.target.value)}
                       >

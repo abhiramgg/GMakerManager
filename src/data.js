@@ -75,7 +75,7 @@ export function imageDataToBlob(data) {
 
 export const today = () => {
   const d = new Date();
-  return `$(d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 export const dateLabel = (d) =>
@@ -88,12 +88,12 @@ export const dateLabel = (d) =>
     : "-";
 
 export const addDays = (d, n) => {
-  if (Id) return "";
+  if (!d) return "";
+
   const x = new Date(d + "T12:00:00");
   x.setDate(x.getDate() + n);
-  return `${x.getFullYear()}
 
--${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 };
 
 export const daysTo = (d) =>
@@ -155,19 +155,34 @@ export async function resolvePhoto(path) {
 // HM day is yellow, invoice day or HM-passed is orange, otherwise green.
 
 export function deadlineStatus(o, reference = today()) {
-  if (o.status !== "active") return { tone: "none", label: "Completed" };
+  if (o.status === "completed") {
+    return { tone: "none", label: "Completed" };
+  }
 
-  if (o.invoice_due && reference > o.invoice_due)
+  const currentDate = String(reference).slice(0, 10);
+  const hmDate = String(o.hm_due || "").slice(0, 10);
+  const invoiceDate = String(o.invoice_due || "").slice(0, 10);
+
+  // RED: Invoice completion date has passed
+  if (invoiceDate && currentDate > invoiceDate) {
     return { tone: "red", label: "Invoice overdue" };
+  }
 
-  if (o.invoice_due && reference === o.invoice_due)
+  // ORANGE: Invoice completion date is today
+  if (invoiceDate && currentDate === invoiceDate) {
     return { tone: "orange", label: "Invoice due today" };
+  }
 
-  if (o.hm_due && reference === o.hm_due)
+  // YELLOW: Hallmark date is today
+  if (hmDate && currentDate === hmDate) {
     return { tone: "yellow", label: "HM due today" };
+  }
 
-  if (o.hm_due && reference > o.hm_due)
-    return { tone: "orange", label: "HM passed invoice pending" };
+  // ORANGE: Hallmark date has passed
+  if (hmDate && currentDate > hmDate) {
+    return { tone: "orange", label: "HM passed - Invoice pending" };
+  }
 
+  // GREEN: Hallmark date is in the future
   return { tone: "green", label: "On schedule" };
 }

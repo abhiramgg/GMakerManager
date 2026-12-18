@@ -22,7 +22,7 @@ IF (SELECT count(DISTINCT (x->>'id')) FROM jsonb_array_elements (p_orders) x) <>
 --Lock the exact rows and verify their timestamps, month, status, and team.
 PERFORM 1 FROM public.orders o
 JOIN jsonb_array_elements(p_orders) x ON o.id::text=x->>'id'
-WHERE o.team_id=public.my_team() FOR UPDATE OF 0;
+WHERE o.team_id=public.my_team() FOR UPDATE OF o;
 SELECT count(*) INTO matched_count FROM public.orders o
 JOIN jsonb_array_elements(p_orders) x ON o.id::text=x->>'id'
 WHERE o.team_id=public.my_team() AND o.status='completed'
